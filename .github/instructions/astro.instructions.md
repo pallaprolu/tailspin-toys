@@ -106,6 +106,13 @@ const game = await getGameById(getDatabase(), Number(id));
 
 There is no Svelte/React layer. When a page genuinely needs client behaviour, add a scoped Astro `<script>` using standard DOM APIs. Prefer native interactive elements (`<button>`, `<a href>`) so keyboard and focus behaviour come for free.
 
+### Static catalog filtering
+
+- The homepage prerenders the complete game collection. `GameFilters.astro` filters those rendered cards with a scoped DOM script; do not fetch data or introduce a runtime API.
+- Expose stable category and publisher IDs on each `GameCard` through `data-category-id` and `data-publisher-id`. Match on IDs rather than display names.
+- Category checkboxes update immediately and use OR semantics. The single publisher selection combines with the selected categories using AND semantics.
+- Keep the result status and no-match state synchronized with card visibility, and provide a clear action that resets every control.
+
 ## TypeScript
 
 - Use TypeScript for type-safe props
@@ -118,5 +125,6 @@ There is no Svelte/React layer. When a page genuinely needs client behaviour, ad
 
 - Keep data fetching in frontmatter (build time); avoid client-side fetching
 - Minimize client-side JavaScript — the default is zero JS shipped
+- Keep client-side filtering logic scoped to `GameFilters.astro`; pages prepare typed options in frontmatter and cards expose only the metadata needed by the script
 - Import and use global CSS styles from layouts
 - Always include a `data-testid` on interactive elements (see `ui.instructions.md`)

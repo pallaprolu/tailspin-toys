@@ -53,6 +53,96 @@ test.describe('Game Listing and Navigation', () => {
     });
   });
 
+  test.describe('Game Filters', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByTestId('game-filters')).toBeVisible();
+    });
+
+    test('filters by one or more categories', async ({ page }) => {
+      const visibleCards = page.locator('[data-testid="game-card"]:not(.hidden)');
+
+      await test.step('Select one category', async () => {
+        await page.getByRole('checkbox', { name: 'Strategy' }).check();
+
+        await expect(visibleCards).toHaveCount(4);
+        await expect(page.getByTestId('filter-results')).toHaveText('Showing 4 of 21 games');
+        await expect(visibleCards.getByTestId('game-category')).toHaveText([
+          'Strategy',
+          'Strategy',
+          'Strategy',
+          'Strategy',
+        ]);
+      });
+
+      await test.step('Add a second category', async () => {
+        await page.getByRole('checkbox', { name: 'Puzzle' }).check();
+
+        await expect(visibleCards).toHaveCount(8);
+        await expect(page.getByTestId('filter-results')).toHaveText('Showing 8 of 21 games');
+        await expect(
+          visibleCards.getByTestId('game-category').filter({ hasText: 'Strategy' }),
+        ).toHaveCount(4);
+        await expect(
+          visibleCards.getByTestId('game-category').filter({ hasText: 'Puzzle' }),
+        ).toHaveCount(4);
+      });
+    });
+
+    test('filters by publisher', async ({ page }) => {
+      await page.getByLabel('Publisher').selectOption({ label: 'CodeForge Studios' });
+
+      const visibleCards = page.locator('[data-testid="game-card"]:not(.hidden)');
+      await expect(visibleCards).toHaveCount(6);
+      await expect(visibleCards.getByTestId('game-publisher')).toHaveText([
+        'CodeForge Studios',
+        'CodeForge Studios',
+        'CodeForge Studios',
+        'CodeForge Studios',
+        'CodeForge Studios',
+        'CodeForge Studios',
+      ]);
+    });
+
+    test('combines category and publisher filters', async ({ page }) => {
+      await page.getByRole('checkbox', { name: 'Strategy' }).check();
+      await page.getByLabel('Publisher').selectOption({ label: 'DevMasters Inc.' });
+
+      const visibleCards = page.locator('[data-testid="game-card"]:not(.hidden)');
+      await expect(visibleCards).toHaveCount(1);
+      await expect(visibleCards.getByTestId('game-title')).toHaveText('Pipeline Conquest');
+      await expect(page.getByTestId('filter-results')).toHaveText('Showing 1 of 21 games');
+    });
+
+    test('clears all active filters', async ({ page }) => {
+      const strategyFilter = page.getByRole('checkbox', { name: 'Strategy' });
+      const publisherFilter = page.getByLabel('Publisher');
+      const clearButton = page.getByRole('button', { name: 'Clear filters' });
+
+      await strategyFilter.check();
+      await publisherFilter.selectOption({ label: 'GitHub Games' });
+      await expect(clearButton).toBeEnabled();
+
+      await clearButton.click();
+
+      await expect(strategyFilter).not.toBeChecked();
+      await expect(publisherFilter).toHaveValue('');
+      await expect(clearButton).toBeDisabled();
+      await expect(page.locator('[data-testid="game-card"]:not(.hidden)')).toHaveCount(21);
+      await expect(page.getByTestId('filter-results')).toHaveText('Showing all 21 games');
+    });
+
+    test('supports keyboard filter activation', async ({ page }) => {
+      const strategyFilter = page.getByRole('checkbox', { name: 'Strategy' });
+      await strategyFilter.focus();
+
+      await page.keyboard.press('Space');
+
+      await expect(strategyFilter).toBeChecked();
+      await expect(page.locator('[data-testid="game-card"]:not(.hidden)')).toHaveCount(4);
+    });
+  });
+
   test('should display game details with all required information', async ({ page }) => {
     await test.step('Navigate to specific game details page', async () => {
       await page.goto('/game/1');

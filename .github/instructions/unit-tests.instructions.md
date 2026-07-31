@@ -8,7 +8,7 @@ applyTo: '**/*.test.ts'
 Unit tests run with **Vitest** (`npm run test:unit`). They cover the two highest-value, framework-free layers:
 
 1. **Pure transforms** (`db/transforms.ts`) — CSV parsing, description building, de-duplication, deterministic ratings.
-2. **Data-access helpers** (`src/lib/games.ts`) — ordering, lookups — exercised against a real in-memory **libSQL** database.
+2. **Data-access helpers** (`src/lib/games.ts`) — ordering, lookups, and filters — exercised against a real in-memory **libSQL** database.
 
 > [!IMPORTANT]
 > Keep tests independent of the Astro runtime. Helpers accept an **injectable `db`** argument; tests pass an in-memory database, pages pass the real client. Never start an Astro server to unit test data logic.
@@ -75,6 +75,7 @@ describe('getAllGames', () => {
 - Not-found cases (`getGameById` for a missing id returns `null`)
 - Empty database/collection scenarios
 - Ordering guarantees (alphabetical by title) — static builds depend on this being deterministic
+- Filtering guarantees: one and multiple categories, publisher-only, combined category/publisher constraints, and empty filters
 - Determinism of seed-derived values
 
 ## Best Practices
