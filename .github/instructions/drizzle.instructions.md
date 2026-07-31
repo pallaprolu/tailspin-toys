@@ -16,7 +16,7 @@ The app's data lives in a local SQLite database accessed through **Drizzle ORM**
 - `db/migrations/` — generated SQL migrations (do not hand-edit).
 - `db/test-helpers.ts` — `createTestDatabase()` returns a migrated in-memory libSQL db for tests.
 - `src/lib/db.ts` — `createDatabase(url)` / `getDatabase()` build the Drizzle client from `DATABASE_URL` (defaults to a local file under `.data/`).
-- `src/lib/games.ts` — typed, **injectable-db** data-access helpers used by pages and tests.
+- `src/lib/games.ts` — typed, **injectable-db** lookup and filtering helpers used by pages and tests.
 
 ## Schema Conventions
 
@@ -54,6 +54,8 @@ export async function getAllGameIds(db: Database): Promise<number[]> {
 - Always `order by` a stable column (title) so static builds are deterministic.
 - Map raw rows to the app-facing `Game`/`Publisher`/`Category` types in one place; don't leak Drizzle row shapes into components.
 - Keep ordering/lookup logic in `games.ts`, not in pages.
+- Use `GameFilters` with `getGames(db, filters)` for catalog queries. Non-empty `categoryIds` are matched with `inArray` (OR semantics), and `publisherId` is combined with the category condition using `and`.
+- Treat omitted filters and an empty `categoryIds` array as unfiltered. Keep `getAllGames(db)` as the compatibility wrapper for the unfiltered query.
 
 ## Determinism
 
@@ -66,4 +68,3 @@ Unit-test transforms directly and helpers against `createTestDatabase()`. See [`
 ## Type checking
 
 The data layer (`db/**/*.ts`, `src/lib/*.ts`) is type-checked by `npm run typecheck`, which runs the native **TypeScript 7** compiler (`tsgo`, from `@typescript/native-preview`) against `tsconfig.tsgo.json`. Keep helpers exported with explicit parameter and return types so `tsgo` can verify them. Linting is unaffected — ESLint + `typescript-eslint` still run on the classic `typescript` package.
-

@@ -41,6 +41,7 @@ This is a crowdfunding platform for games with a developer theme. The applicatio
 
 - Define tables in `db/schema.ts`; manage schema changes with drizzle-kit migrations - see `drizzle.instructions.md`
 - Keep data-access helpers in `src/lib/` with an **injectable `db`** argument so they're testable
+- Use the typed `GameFilters`/`getGames` contract for category and publisher filtering; multiple category IDs use OR semantics and the publisher constraint is combined with AND semantics
 - Keep CSV/seed logic as pure functions in `db/transforms.ts`
 - Seed-derived values must be deterministic (no `Math.random`) so static builds are reproducible
 
@@ -51,6 +52,7 @@ This is a crowdfunding platform for games with a developer theme. The applicatio
 - Dynamic routes use `getStaticPaths()` + `export const prerender = true`
 - Provide a branded `404.astro` (unknown routes are real 404s under static output)
 - Only add a scoped Astro `<script>` when genuine client interactivity is required
+- For catalog filtering, prerender the complete game list and filter card metadata in the browser; do not add a runtime API to the static site
 
 ### Styling
 
@@ -89,8 +91,8 @@ This is a crowdfunding platform for games with a developer theme. The applicatio
 The application lives at the repository root:
 
 - `db/`: Drizzle schema, migrations, transforms, seed, and `games.csv`
-- `src/lib/`: database client (`db.ts`) and data-access helpers (`games.ts`)
-- `src/components/`: reusable `.astro` components
+- `src/lib/`: database client (`db.ts`) and game lookup/filtering helpers (`games.ts`)
+- `src/components/`: reusable `.astro` components, including `GameFilters.astro` for accessible catalog controls
 - `src/layouts/`: Astro layout templates
 - `src/pages/`: Astro page routes (`index.astro` listing, `game/[id].astro`, `404.astro`, `about.astro`)
 - `src/styles/`: CSS and Tailwind configuration

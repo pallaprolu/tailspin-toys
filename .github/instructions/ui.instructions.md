@@ -32,6 +32,7 @@ Refer to technology-specific instruction files:
 - Provide ARIA labels and roles where semantic HTML isn't sufficient
 - Use plain `<nav>` with `<a>`/`<button>` elements for site navigation — do **not** add `role="menu"`. Reserve `role="menu"` / `role="menuitem"` for true application-style menus that implement full composite keyboard semantics (arrow-key roving focus, Home/End, type-ahead)
 - Loading states should use `role="status"` and `aria-live="polite"` for screen reader announcements
+- Dynamic filter result counts should use `role="status"`, `aria-live="polite"`, and `aria-atomic="true"`
 - Include Escape key handlers for dismissible elements (menus, modals)
 - Ensure keyboard navigation works for all interactive elements, with proper focus management
 - Include visible focus states: `focus:ring-2 focus:ring-blue-500 focus:outline-none`
@@ -50,6 +51,14 @@ Refer to technology-specific instruction files:
 - Keep components focused on a single responsibility
 - Use props for configuration, not duplication
 - Document component APIs with TypeScript types
+
+### Catalog filters
+
+- Use native checkboxes for multi-category selection and a native `<select>` for the single publisher selection.
+- Apply filters immediately when a control changes; category selections are inclusive (OR), then constrained by publisher (AND).
+- Associate every control with the results grid using `aria-controls`, provide visible labels, and include a keyboard-accessible clear button.
+- Disable the clear button when no filters are active and show a dedicated empty state when no cards match.
+- Keep `data-testid` values stable for the filter container, category controls, publisher control, clear action, result status, and empty state.
 
 ## Development Workflow
 

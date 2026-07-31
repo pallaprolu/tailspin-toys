@@ -32,6 +32,7 @@ applyTo: '**/*.spec.ts'
 - **Element Counts**: Use `toHaveCount` to assert the number of elements found by a locator.
 - **Text Content**: Use `toHaveText` for exact text matches and `toContainText` for partial matches.
 - **Navigation**: Use `toHaveURL` to verify the page URL after an action.
+- **Client-side filters**: Assert visible-card counts, category/publisher content, live result text, combined-filter behavior, reset state, and keyboard activation using role- or label-based control locators.
 
 
 ## Example Test Structure
