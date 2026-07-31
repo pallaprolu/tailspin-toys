@@ -110,6 +110,12 @@ The **quality-checks** skill (`.github/skills/quality-checks/SKILL.md`) wraps th
 - Diagnosing test failures (port conflicts, stale servers, flaky tests, CI divergence)
 - Validating readiness before commits, pushes, or merges
 
+### Issue Triage Board
+
+The **Issue Triage Board** canvas (`.github/extensions/issue-triage-board/extension.mjs`) presents the repository's open work in two sections. It highlights three issues based on leverage, dependency impact, and near-term risk, explains each ranking, and keeps the remaining issues in a compact backlog.
+
+Open the canvas from a Copilot session and select **Add to current context** on any card to send the issue's requirements to that session and begin work.
+
 ## License 
 
 This project is licensed under the terms of the MIT open source license. Please refer to the [LICENSE](./LICENSE) for the full terms.
