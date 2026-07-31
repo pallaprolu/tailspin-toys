@@ -180,7 +180,7 @@ function card(issue, featured) {
         <h3>${escapeHtml(issue.title)}</h3>
         <p class="summary">${escapeHtml(issue.summary)}</p>
         ${reason}
-        <button type="button" data-issue-number="${issue.number}">Add to current context</button>
+        <button type="button" data-issue-number="${issue.number}" data-testid="add-issue-${issue.number}">Add to current context</button>
         <p class="status" role="status" aria-live="polite"></p>
     </article>`;
 }
